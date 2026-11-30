@@ -185,11 +185,11 @@ jobs:
               if [ -n "${arg_repo}" ]; then
                 if [[ "${arg_repo}" != */* ]]; then
                   [[ "${arg_repo}" == *port || "${arg_repo}" == meta ]] || arg_repo="${arg_repo}port"
-                  arg_repo="zopencommunity/${arg_repo}"
+                  arg_repo="Sanjana-Kondalwade/${arg_repo}"
                 fi
                 case "${arg_repo,,}" in
-                  zopencommunity/*) ;;
-                  *) echo "::error::Only zopencommunity repositories can be scanned"; exit 1 ;;
+                  sanjana-kondalwade/*) ;;
+                  *) echo "::error::Only Sanjana-Kondalwade repositories can be scanned"; exit 1 ;;
                 esac
                 repo="${arg_repo}"
                 ref=""
@@ -206,7 +206,7 @@ jobs:
                 ref=""
               fi
               # Port repositories are built with zopen; meta itself is scanned as-is.
-              [ "${repo}" != "zopencommunity/meta" ] && zopen_build="true"
+              [ "${repo}" != "Sanjana-Kondalwade/meta" ] && zopen_build="true"
               ;;
             *)
               [ -z "${repo}" ] && repo="${CURRENT_REPO}"
@@ -241,7 +241,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pax ncompress curl
           # Clone meta to a directory outside the workspace to avoid scanning it
-          git clone https://github.com/zopencommunity/meta.git /tmp/meta
+          git clone --depth 1 --branch codeql-fork-test https://github.com/Sanjana-Kondalwade/meta.git /tmp/meta
           # Create symlink in workspace for build process
           ln -s /tmp/meta meta
           echo "Metaport setup completed"

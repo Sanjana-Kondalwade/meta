@@ -37,7 +37,7 @@ jobs:
           startsWith(github.event.comment.body, '/analyze-codeql')
         )
       )
-    uses: zopencommunity/meta/.github/workflows/codeql.yml@main
+    uses: Sanjana-Kondalwade/meta/.github/workflows/codeql.yml@codeql-fork-test
     secrets: inherit
     permissions:
       actions: read
