@@ -10,20 +10,45 @@ on:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  issue_comment:
+    types: [created]
   schedule:
     - cron: "0 0 * * 1"
   workflow_dispatch:
+    inputs:
+      analyze:
+        description: "Also analyze findings (false positives vs. needs fix) and comment on the issue/PR"
+        type: boolean
+        default: false
+      issue_number:
+        description: "Issue/PR number to post the analysis to (optional)"
+        type: string
+        default: ""
 
+# Comment `/codeql` (scan) or `/codeql analyze` (scan + analysis comment) on a PR or issue.
 jobs:
   codeql:
+    if: |
+      github.event_name != 'issue_comment' ||
+      (
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+        (
+          startsWith(github.event.comment.body, '/codeql') ||
+          startsWith(github.event.comment.body, '/analyze-codeql')
+        )
+      )
     uses: zopencommunity/meta/.github/workflows/codeql.yml@main
     secrets: inherit
     permissions:
       actions: read
       contents: read
+      issues: write
+      pull-requests: write
       security-events: write
     with:
       languages: "c-cpp"
       build-mode: "none"
       repo: ${{ github.repository }}
       branch: ${{ github.head_ref || github.ref_name }}
+      analyze: ${{ inputs.analyze || false }}
+      issue_number: ${{ inputs.issue_number || '' }}
